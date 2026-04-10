@@ -1,0 +1,259 @@
+.board {
+  display: grid;
+  gap: 14px;
+}
+
+.empty {
+  border: 1px dashed var(--surface-border);
+  border-radius: 14px;
+  padding: 26px 20px;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.card {
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+  padding: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 58%), var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.companyName {
+  margin: 0;
+  font-size: clamp(1.05rem, 3vw, 1.3rem);
+  font-weight: 700;
+}
+
+.headRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(193, 145, 77, 0.45);
+  color: var(--gold-soft);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.editLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(193, 145, 77, 0.35);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.editLink:hover {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+.summaryRow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.summaryItem {
+  border: 1px solid rgba(180, 180, 180, 0.16);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.summaryLabel {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  margin-bottom: 2px;
+}
+
+.summaryValue {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trendSection {
+  margin-top: 14px;
+  border-top: 1px solid rgba(180, 180, 180, 0.15);
+  padding-top: 12px;
+}
+
+.trendTitle {
+  margin: 0 0 6px;
+  font-size: 0.93rem;
+  color: var(--text-secondary);
+}
+
+.trendText {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.addressSection {
+  margin-top: 14px;
+  border-top: 1px solid rgba(180, 180, 180, 0.15);
+  padding-top: 12px;
+}
+
+.addressTitle {
+  margin: 0 0 6px;
+  font-size: 0.93rem;
+  color: var(--text-secondary);
+}
+
+.addressText {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.recruitSection {
+  margin-top: 14px;
+  border-top: 1px solid rgba(180, 180, 180, 0.15);
+  padding-top: 12px;
+}
+
+.recruitTitle {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+}
+
+.recruitList {
+  display: grid;
+  gap: 10px;
+}
+
+.recruitItem {
+  border: 1px solid rgba(180, 180, 180, 0.18);
+  border-radius: 10px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.recruitDropdown {
+  margin: 0;
+}
+
+.recruitSummary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+}
+
+.recruitSummary::-webkit-details-marker {
+  display: none;
+}
+
+.recruitSummaryTitle {
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.recruitSummaryIcon {
+  color: var(--text-secondary);
+  transform: rotate(0deg);
+  transition: transform 0.2s ease;
+}
+
+.recruitDropdown[open] .recruitSummaryIcon {
+  transform: rotate(180deg);
+}
+
+.recruitContent {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(180, 180, 180, 0.14);
+}
+
+.recruitMeta {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.recruitLinkLine {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.recruitHeadingLink {
+  color: var(--gold-soft);
+  text-decoration: none;
+}
+
+.recruitHeadingLink:hover {
+  text-decoration: underline;
+}
+
+.recruitEmpty {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 700px) {
+  .card {
+    padding: 16px;
+  }
+
+  .cardHead {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-bottom: 10px;
+  }
+
+  .tier {
+    min-height: 24px;
+    font-size: 0.76rem;
+  }
+
+  .editLink {
+    min-height: 24px;
+    font-size: 0.74rem;
+  }
+
+  .summaryRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summaryValue {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: initial;
+  }
+}

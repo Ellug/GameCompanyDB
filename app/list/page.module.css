@@ -1,0 +1,93 @@
+.page {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 28px 18px 30px;
+}
+
+.heading {
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-title), "Times New Roman", serif;
+  font-size: clamp(1.4rem, 3.6vw, 2rem);
+  letter-spacing: 0.04em;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+}
+
+.controlArea {
+  margin-bottom: 14px;
+}
+
+.searchLabel {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid rgba(180, 180, 180, 0.22);
+  border-radius: 10px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  padding: 0 12px;
+  outline: none;
+}
+
+.searchInput:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(192, 145, 77, 0.18);
+}
+
+.clearButton {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(180, 180, 180, 0.25);
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.statusBox {
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.errorText {
+  color: var(--red-soft);
+  margin-bottom: 12px;
+}
+
+@media (max-width: 700px) {
+  .page {
+    padding: 20px 12px 24px;
+  }
+
+  .searchRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .clearButton {
+    width: 100%;
+  }
+}

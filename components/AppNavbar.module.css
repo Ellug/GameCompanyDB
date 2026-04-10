@@ -1,0 +1,119 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--nav-height);
+  border-bottom: 1px solid var(--surface-border);
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 140%),
+    var(--surface);
+  backdrop-filter: blur(10px);
+}
+
+.inner {
+  max-width: 1120px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.leftGroup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  color: var(--text-primary);
+  text-decoration: none;
+  font-family: var(--font-title), "Times New Roman", serif;
+  letter-spacing: 0.05em;
+  font-size: 1.1rem;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navLink {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  height: 32px;
+  min-width: 50px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.navLink:hover {
+  color: var(--text-primary);
+  border-color: rgba(193, 145, 77, 0.35);
+}
+
+.navLinkActive {
+  color: var(--gold-soft);
+  border-color: rgba(193, 145, 77, 0.5);
+}
+
+.rightGroup {
+  display: flex;
+  align-items: center;
+}
+
+.themeButton {
+  border: 1px solid rgba(210, 167, 92, 0.38);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-primary);
+  height: 34px;
+  min-width: 80px;
+  padding: 0 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, filter 0.2s ease;
+}
+
+.themeButton:hover {
+  border-color: var(--gold);
+  filter: brightness(1.06);
+}
+
+@media (max-width: 720px) {
+  .inner {
+    padding: 0 14px;
+  }
+
+  .logo {
+    font-size: 1rem;
+  }
+
+  .leftGroup {
+    gap: 10px;
+  }
+
+  .navLinks {
+    gap: 4px;
+  }
+
+  .navLink {
+    min-width: 44px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+  }
+
+  .themeButton {
+    min-width: 68px;
+    padding: 0 10px;
+    font-size: 0.82rem;
+  }
+}

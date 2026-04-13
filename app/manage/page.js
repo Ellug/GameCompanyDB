@@ -6,41 +6,17 @@ import { addDoc, collection, doc, onSnapshot, setDoc } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../../lib/firebase-client";
 import { isAdminEmail } from "../../lib/admin";
+import {
+  COMPANY_COLLECTION,
+  COMPANY_FIELD,
+  RECRUITMENT_FIELD,
+  createEmptyCompanyForm,
+  createEmptyRecruitmentForm,
+} from "../../config/company-db-config.mjs";
 import styles from "./page.module.css";
 
-const EMPTY_RECRUITMENT = {
-  title: "",
-  career: "",
-  process: "",
-  deadline: "",
-  keywords: "",
-  link: "",
-};
-
 function createEmptyForm() {
-  return {
-    name: "",
-    address: "",
-    entrySalary: "",
-    careerSalary: "",
-    tier: "",
-    employeeCount: "",
-    revenue: "",
-    capital: "",
-    trend: "",
-    recruitments: [{ ...EMPTY_RECRUITMENT }],
-  };
-}
-
-function pickValue(source, keys, fallback = "") {
-  for (const key of keys) {
-    const value = source?.[key];
-    if (value !== undefined && value !== null && value !== "") {
-      return value;
-    }
-  }
-
-  return fallback;
+  return createEmptyCompanyForm();
 }
 
 function normalizeKeywords(rawKeywords) {
@@ -59,31 +35,18 @@ function normalizeKeywords(rawKeywords) {
 }
 
 function normalizeRecruitments(source) {
-  const rawRecruitments =
-    source?.채용정보 ?? source?.채용맵 ?? source?.recruitments ?? source?.hiring ?? source?.jobs ?? [];
-
-  if (Array.isArray(rawRecruitments)) {
-    return rawRecruitments.map((item) => ({
-      title: String(pickValue(item, ["채용 제목", "title", "jobTitle"], "")),
-      career: String(pickValue(item, ["경력", "career"], "")),
-      process: String(pickValue(item, ["채용절차", "process", "hiringProcess"], "")),
-      deadline: String(pickValue(item, ["마감일", "deadline"], "")),
-      keywords: normalizeKeywords(pickValue(item, ["키워드", "keywords"], "")).join(", "),
-      link: String(pickValue(item, ["링크주소", "link", "url"], "")),
-    }));
-  }
-
-  if (rawRecruitments && typeof rawRecruitments === "object") {
+  const rawRecruitments = source?.[COMPANY_FIELD.RECRUITMENTS];
+  if (rawRecruitments && typeof rawRecruitments === "object" && !Array.isArray(rawRecruitments)) {
     return Object.entries(rawRecruitments).map(([fallbackTitle, item]) => {
-      const recruitData = typeof item === "object" && item !== null ? item : {};
+      const recruitData = item && typeof item === "object" && !Array.isArray(item) ? item : {};
 
       return {
-        title: String(pickValue(recruitData, ["채용 제목", "title", "jobTitle"], fallbackTitle)),
-        career: String(pickValue(recruitData, ["경력", "career"], "")),
-        process: String(pickValue(recruitData, ["채용절차", "process", "hiringProcess"], "")),
-        deadline: String(pickValue(recruitData, ["마감일", "deadline"], "")),
-        keywords: normalizeKeywords(pickValue(recruitData, ["키워드", "keywords"], "")).join(", "),
-        link: String(pickValue(recruitData, ["링크주소", "link", "url"], "")),
+        title: String(recruitData?.[RECRUITMENT_FIELD.TITLE] ?? fallbackTitle),
+        career: String(recruitData?.[RECRUITMENT_FIELD.CAREER] ?? ""),
+        process: String(recruitData?.[RECRUITMENT_FIELD.PROCESS] ?? ""),
+        deadline: String(recruitData?.[RECRUITMENT_FIELD.DEADLINE] ?? ""),
+        keywords: normalizeKeywords(recruitData?.[RECRUITMENT_FIELD.KEYWORDS] ?? "").join(", "),
+        link: String(recruitData?.[RECRUITMENT_FIELD.LINK] ?? ""),
       };
     });
   }
@@ -95,16 +58,16 @@ function toFormState(companyData) {
   const recruitments = normalizeRecruitments(companyData);
 
   return {
-    name: String(pickValue(companyData, ["기업명", "name", "companyName"], "")),
-    address: String(pickValue(companyData, ["주소", "address", "location", "지역"], "")),
-    entrySalary: String(pickValue(companyData, ["신입 연봉", "entrySalary", "startingSalary"], "")),
-    careerSalary: String(pickValue(companyData, ["1~3년차 연봉", "careerSalary", "salary1to3Years"], "")),
-    tier: String(pickValue(companyData, ["티어", "tier"], "")),
-    employeeCount: String(pickValue(companyData, ["사원수", "employeeCount", "employees"], "")),
-    revenue: String(pickValue(companyData, ["매출액", "revenue"], "")),
-    capital: String(pickValue(companyData, ["자본금", "capital"], "")),
-    trend: String(pickValue(companyData, ["최신 동향 및 특징", "trend", "latestTrend"], "")),
-    recruitments: recruitments.length > 0 ? recruitments : [{ ...EMPTY_RECRUITMENT }],
+    name: String(companyData?.[COMPANY_FIELD.NAME] ?? ""),
+    address: String(companyData?.[COMPANY_FIELD.ADDRESS] ?? ""),
+    entrySalary: String(companyData?.[COMPANY_FIELD.ENTRY_SALARY] ?? ""),
+    careerSalary: String(companyData?.[COMPANY_FIELD.CAREER_SALARY] ?? ""),
+    tier: String(companyData?.[COMPANY_FIELD.TIER] ?? ""),
+    employeeCount: String(companyData?.[COMPANY_FIELD.EMPLOYEE_COUNT] ?? ""),
+    revenue: String(companyData?.[COMPANY_FIELD.REVENUE] ?? ""),
+    capital: String(companyData?.[COMPANY_FIELD.CAPITAL] ?? ""),
+    trend: String(companyData?.[COMPANY_FIELD.TREND] ?? ""),
+    recruitments: recruitments.length > 0 ? recruitments : [createEmptyRecruitmentForm()],
   };
 }
 
@@ -133,12 +96,12 @@ function buildRecruitmentMap(recruitments) {
     }
 
     recruitmentMap[key] = {
-      "채용 제목": title || baseKey,
-      경력: career,
-      채용절차: process,
-      마감일: deadline,
-      키워드: keywords,
-      링크주소: link,
+      [RECRUITMENT_FIELD.TITLE]: title || baseKey,
+      [RECRUITMENT_FIELD.CAREER]: career,
+      [RECRUITMENT_FIELD.PROCESS]: process,
+      [RECRUITMENT_FIELD.DEADLINE]: deadline,
+      [RECRUITMENT_FIELD.KEYWORDS]: keywords,
+      [RECRUITMENT_FIELD.LINK]: link,
     };
   });
 
@@ -147,16 +110,16 @@ function buildRecruitmentMap(recruitments) {
 
 function buildPayload(formState) {
   return {
-    기업명: formState.name.trim(),
-    주소: formState.address.trim(),
-    "신입 연봉": formState.entrySalary.trim(),
-    "1~3년차 연봉": formState.careerSalary.trim(),
-    티어: formState.tier.trim(),
-    사원수: formState.employeeCount.trim(),
-    매출액: formState.revenue.trim(),
-    자본금: formState.capital.trim(),
-    "최신 동향 및 특징": formState.trend.trim(),
-    채용정보: buildRecruitmentMap(formState.recruitments),
+    [COMPANY_FIELD.NAME]: formState.name.trim(),
+    [COMPANY_FIELD.ADDRESS]: formState.address.trim(),
+    [COMPANY_FIELD.ENTRY_SALARY]: formState.entrySalary.trim(),
+    [COMPANY_FIELD.CAREER_SALARY]: formState.careerSalary.trim(),
+    [COMPANY_FIELD.TIER]: formState.tier.trim(),
+    [COMPANY_FIELD.EMPLOYEE_COUNT]: formState.employeeCount.trim(),
+    [COMPANY_FIELD.REVENUE]: formState.revenue.trim(),
+    [COMPANY_FIELD.CAPITAL]: formState.capital.trim(),
+    [COMPANY_FIELD.TREND]: formState.trend.trim(),
+    [COMPANY_FIELD.RECRUITMENTS]: buildRecruitmentMap(formState.recruitments),
   };
 }
 
@@ -171,6 +134,10 @@ export default function ManagePage() {
   const [errorMessage, setErrorMessage] = useState("");
   const [targetCompanyId, setTargetCompanyId] = useState("");
   const [targetCompanyName, setTargetCompanyName] = useState("");
+  const [isCrawling, setIsCrawling] = useState(false);
+  const [crawlErrorMessage, setCrawlErrorMessage] = useState("");
+  const [crawlStatusMessage, setCrawlStatusMessage] = useState("");
+  const [crawlSummaryText, setCrawlSummaryText] = useState("");
 
   const selectedCompany = useMemo(() => {
     return companyDocs.find((item) => item.id === selectedCompanyId) ?? null;
@@ -219,14 +186,14 @@ export default function ManagePage() {
     }
 
     const unsubscribeCompanies = onSnapshot(
-      collection(db, "companies"),
+      collection(db, COMPANY_COLLECTION),
       (snapshot) => {
         const mapped = snapshot.docs
           .map((snapshotDoc) => {
             const data = snapshotDoc.data();
             return {
               id: snapshotDoc.id,
-              name: String(pickValue(data, ["기업명", "name", "companyName"], "이름 없음")),
+              name: String(data?.[COMPANY_FIELD.NAME] ?? "이름 없음"),
               data,
             };
           })
@@ -302,7 +269,7 @@ export default function ManagePage() {
   const handleAddRecruitment = () => {
     setFormState((previous) => ({
       ...previous,
-      recruitments: [...previous.recruitments, { ...EMPTY_RECRUITMENT }],
+      recruitments: [...previous.recruitments, createEmptyRecruitmentForm()],
     }));
   };
 
@@ -311,7 +278,7 @@ export default function ManagePage() {
       const nextRecruitments = previous.recruitments.filter((_, recruitmentIndex) => recruitmentIndex !== index);
       return {
         ...previous,
-        recruitments: nextRecruitments.length > 0 ? nextRecruitments : [{ ...EMPTY_RECRUITMENT }],
+        recruitments: nextRecruitments.length > 0 ? nextRecruitments : [createEmptyRecruitmentForm()],
       };
     });
   };
@@ -333,6 +300,74 @@ export default function ManagePage() {
     setErrorMessage("");
   };
 
+  const handleRunCrawler = async (crawlType, mode) => {
+    if (isCrawling) {
+      return;
+    }
+
+    setCrawlErrorMessage("");
+    setCrawlStatusMessage("");
+    setCrawlSummaryText("");
+    setIsCrawling(true);
+
+    try {
+      const currentUser = auth.currentUser;
+      if (!currentUser) {
+        throw new Error("로그인 세션이 없습니다. 다시 로그인해 주세요.");
+      }
+
+      const idToken = await currentUser.getIdToken();
+      const endpoint =
+        crawlType === "jobs" ? "/api/admin/sync-gamejob-jobs" : "/api/admin/sync-gamejob-companies";
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          mode,
+          ...(crawlType === "jobs" ? { jobScope: "all" } : {}),
+        }),
+      });
+
+      const result = await response.json();
+      if (!response.ok || !result?.ok) {
+        throw new Error(result?.message || "크롤링 요청이 실패했습니다.");
+      }
+
+      const summary = result.summary ?? {};
+      const summaryText = JSON.stringify(
+        {
+          crawlType,
+          mode: result.mode,
+          targetCompaniesFromDb: summary.targetCompaniesFromDb,
+          crawl: summary.crawl,
+          upload: summary.upload,
+        },
+        null,
+        2,
+      );
+
+      if (crawlType === "companies" && result.mode === "upload") {
+        setCrawlStatusMessage("기업 크롤링 및 Firestore 반영을 완료했습니다.");
+      } else if (crawlType === "companies") {
+        setCrawlStatusMessage("기업 크롤링 및 Firestore dry-run 검증을 완료했습니다.");
+      } else if (result.mode === "upload") {
+        setCrawlStatusMessage("DB 기업 기준 채용 크롤링 및 Firestore 반영을 완료했습니다.");
+      } else {
+        setCrawlStatusMessage("DB 기업 기준 채용 크롤링 및 Firestore dry-run 검증을 완료했습니다.");
+      }
+      setCrawlSummaryText(summaryText);
+    } catch (error) {
+      console.error(error);
+      setCrawlErrorMessage(error?.message || "크롤링 실행 중 오류가 발생했습니다.");
+    } finally {
+      setIsCrawling(false);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setStatusMessage("");
@@ -348,10 +383,10 @@ export default function ManagePage() {
 
     try {
       if (selectedCompanyId) {
-        await setDoc(doc(db, "companies", selectedCompanyId), payload);
+        await setDoc(doc(db, COMPANY_COLLECTION, selectedCompanyId), payload);
         setStatusMessage("회사 정보를 수정했습니다.");
       } else {
-        const docRef = await addDoc(collection(db, "companies"), payload);
+        const docRef = await addDoc(collection(db, COMPANY_COLLECTION), payload);
         setSelectedCompanyId(docRef.id);
         setStatusMessage("회사 정보를 추가했습니다.");
       }
@@ -401,6 +436,56 @@ export default function ManagePage() {
             새로 작성
           </button>
         </div>
+      </section>
+
+      <section className={styles.syncCard}>
+        <h2 className={styles.syncTitle}>원천 데이터 수집</h2>
+        <p className={styles.syncDescription}>
+          `admin@admin.com` 계정만 실행할 수 있습니다.
+        </p>
+
+        <p className={styles.syncDescription}>1) 기업 크롤링</p>
+        <div className={styles.syncActions}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => handleRunCrawler("companies", "dry-run")}
+            disabled={isCrawling}
+          >
+            {isCrawling ? "실행 중..." : "기업 크롤링 + dry-run"}
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => handleRunCrawler("companies", "upload")}
+            disabled={isCrawling}
+          >
+            {isCrawling ? "실행 중..." : "기업 크롤링 + 업로드"}
+          </button>
+        </div>
+
+        <p className={styles.syncDescription}>2) 채용 크롤링 (DB에 있는 기업명 기준 매칭)</p>
+        <div className={styles.syncActions}>
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            onClick={() => handleRunCrawler("jobs", "dry-run")}
+            disabled={isCrawling}
+          >
+            {isCrawling ? "실행 중..." : "채용 크롤링 + dry-run"}
+          </button>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            onClick={() => handleRunCrawler("jobs", "upload")}
+            disabled={isCrawling}
+          >
+            {isCrawling ? "실행 중..." : "채용 크롤링 + 업로드"}
+          </button>
+        </div>
+        {crawlErrorMessage ? <p className={styles.errorText}>{crawlErrorMessage}</p> : null}
+        {crawlStatusMessage ? <p className={styles.successText}>{crawlStatusMessage}</p> : null}
+        {crawlSummaryText ? <pre className={styles.syncSummary}>{crawlSummaryText}</pre> : null}
       </section>
 
       {errorMessage ? <p className={styles.errorText}>{errorMessage}</p> : null}

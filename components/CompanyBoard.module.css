@@ -31,6 +31,76 @@
   margin: 0;
   font-size: clamp(1.05rem, 3vw, 1.3rem);
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tierIndicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(180, 180, 180, 0.35);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.tierToneelite {
+  border-color: rgba(193, 145, 77, 0.8);
+  background: rgba(193, 145, 77, 0.2);
+  color: #ffd596;
+}
+
+.tierTonehigh {
+  border-color: rgba(188, 133, 78, 0.7);
+  background: rgba(188, 133, 78, 0.14);
+  color: #f1c28e;
+}
+
+.tierTonemid {
+  border-color: rgba(180, 180, 180, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e3e3e3;
+}
+
+.tierTonelow {
+  border-color: rgba(177, 71, 71, 0.75);
+  background: rgba(177, 71, 71, 0.2);
+  color: #ffb3b3;
+}
+
+.tierToneunknown {
+  border-color: rgba(180, 180, 180, 0.35);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+}
+
+.companyNameLink {
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.companyNameLink:hover {
+  color: var(--gold-soft);
+  text-decoration: underline;
+}
+
+.companyAddress {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #888;
+  text-decoration: none;
+}
+
+.companyAddress:hover {
+  color: var(--gold-soft);
+  text-decoration: underline;
 }
 
 .headRight {
@@ -39,17 +109,20 @@
   gap: 8px;
 }
 
-.tier {
+.recruitCountBadge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 26px;
+  min-width: 34px;
   padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid rgba(193, 145, 77, 0.45);
-  color: var(--gold-soft);
-  font-size: 0.82rem;
+  border: 1px solid rgba(180, 180, 180, 0.3);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  font-size: 0.8rem;
   font-weight: 700;
+  line-height: 1;
 }
 
 .editLink {
@@ -71,51 +144,42 @@
   color: var(--gold-soft);
 }
 
-.summaryRow {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.metaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 8px;
-  margin-bottom: 12px;
-}
-
-.summaryItem {
-  border: 1px solid rgba(180, 180, 180, 0.16);
-  border-radius: 10px;
-  padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.summaryLabel {
-  display: block;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
+  overflow-x: auto;
   margin-bottom: 2px;
+  padding-bottom: 2px;
 }
 
-.summaryValue {
-  display: block;
-  font-size: 0.84rem;
-  font-weight: 600;
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   white-space: nowrap;
+  flex: 0 0 176px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid rgba(180, 180, 180, 0.2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.02);
+  box-sizing: border-box;
+}
+
+.metaLabel {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.metaValue {
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: right;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.trendSection {
-  margin-top: 14px;
-  border-top: 1px solid rgba(180, 180, 180, 0.15);
-  padding-top: 12px;
-}
-
-.trendTitle {
-  margin: 0 0 6px;
-  font-size: 0.93rem;
-  color: var(--text-secondary);
-}
-
-.trendText {
-  margin: 0;
-  line-height: 1.6;
 }
 
 .addressSection {
@@ -237,23 +301,18 @@
     margin-bottom: 10px;
   }
 
-  .tier {
-    min-height: 24px;
-    font-size: 0.76rem;
-  }
-
   .editLink {
     min-height: 24px;
     font-size: 0.74rem;
   }
 
-  .summaryRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .recruitCountBadge {
+    min-height: 24px;
+    min-width: 30px;
+    font-size: 0.76rem;
   }
 
-  .summaryValue {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: initial;
+  .metaItem {
+    flex-basis: 152px;
   }
 }

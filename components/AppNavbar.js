@@ -62,7 +62,7 @@ export default function AppNavbar() {
           <nav className={styles.navLinks}>
             <Link
               href="/list"
-              className={`${styles.navLink} ${pathname === "/list" ? styles.navLinkActive : ""}`}
+              className={`${styles.navLink} ${pathname?.startsWith("/list") ? styles.navLinkActive : ""}`}
             >
               목록
             </Link>

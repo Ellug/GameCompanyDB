@@ -8,82 +8,9 @@ import CompanyBoard from "../../components/CompanyBoard";
 import CompanySortBar from "../../components/CompanySortBar";
 import { auth, db } from "../../lib/firebase-client";
 import { isAdminEmail } from "../../lib/admin";
+import { COMPANY_COLLECTION } from "../../config/company-db-config.mjs";
+import { normalizeCompany } from "../../lib/company-view-model.mjs";
 import styles from "./page.module.css";
-
-function pickValue(source, keys, fallback = "-") {
-  for (const key of keys) {
-    const value = source?.[key];
-    if (value !== undefined && value !== null && value !== "") {
-      return value;
-    }
-  }
-
-  return fallback;
-}
-
-function normalizeKeywords(rawKeywords) {
-  if (Array.isArray(rawKeywords)) {
-    return rawKeywords.filter(Boolean).map((keyword) => String(keyword));
-  }
-
-  if (typeof rawKeywords === "string") {
-    return rawKeywords
-      .split(",")
-      .map((keyword) => keyword.trim())
-      .filter(Boolean);
-  }
-
-  return [];
-}
-
-function normalizeRecruitments(source) {
-  const rawRecruitments =
-    source?.채용정보 ?? source?.채용맵 ?? source?.recruitments ?? source?.hiring ?? source?.jobs ?? [];
-
-  if (Array.isArray(rawRecruitments)) {
-    return rawRecruitments.map((item) => ({
-      title: pickValue(item, ["채용 제목", "title", "jobTitle"], "-"),
-      career: pickValue(item, ["경력", "career"], "-"),
-      process: pickValue(item, ["채용절차", "process", "hiringProcess"], "-"),
-      deadline: pickValue(item, ["마감일", "deadline"], "-"),
-      keywords: normalizeKeywords(pickValue(item, ["키워드", "keywords"], "")),
-      link: pickValue(item, ["링크주소", "link", "url"], ""),
-    }));
-  }
-
-  if (rawRecruitments && typeof rawRecruitments === "object") {
-    return Object.entries(rawRecruitments).map(([fallbackTitle, item]) => {
-      const recruitData = typeof item === "object" && item !== null ? item : {};
-
-      return {
-        title: pickValue(recruitData, ["채용 제목", "title", "jobTitle"], fallbackTitle),
-        career: pickValue(recruitData, ["경력", "career"], "-"),
-        process: pickValue(recruitData, ["채용절차", "process", "hiringProcess"], "-"),
-        deadline: pickValue(recruitData, ["마감일", "deadline"], "-"),
-        keywords: normalizeKeywords(pickValue(recruitData, ["키워드", "keywords"], "")),
-        link: pickValue(recruitData, ["링크주소", "link", "url"], ""),
-      };
-    });
-  }
-
-  return [];
-}
-
-function normalizeCompany(id, data) {
-  return {
-    id,
-    name: pickValue(data, ["기업명", "name", "companyName"]),
-    address: pickValue(data, ["주소", "address", "location", "지역"], "-"),
-    entrySalary: pickValue(data, ["신입 연봉", "entrySalary", "startingSalary"]),
-    careerSalary: pickValue(data, ["1~3년차 연봉", "careerSalary", "salary1to3Years"]),
-    tier: pickValue(data, ["티어", "tier"]),
-    employeeCount: pickValue(data, ["사원수", "employeeCount", "employees"]),
-    revenue: pickValue(data, ["매출액", "revenue"]),
-    capital: pickValue(data, ["자본금", "capital"]),
-    trend: pickValue(data, ["최신 동향 및 특징", "trend", "latestTrend"], "정보가 없습니다."),
-    recruitments: normalizeRecruitments(data),
-  };
-}
 
 const TIER_SCORE = {
   "S+": 1000,
@@ -286,7 +213,7 @@ export default function ListPage() {
       return undefined;
     }
 
-    const companyCollection = collection(db, "companies");
+    const companyCollection = collection(db, COMPANY_COLLECTION);
     const unsubscribeCompanies = onSnapshot(
       companyCollection,
       (snapshot) => {

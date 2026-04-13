@@ -34,6 +34,45 @@
   margin-bottom: 12px;
 }
 
+.syncCard {
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+
+.syncTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.syncDescription {
+  margin: 8px 0 12px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.syncActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.syncSummary {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(180, 180, 180, 0.22);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .selectorLabel {
   display: block;
   margin-bottom: 6px;
@@ -192,6 +231,10 @@
   }
 
   .selectorRow {
+    flex-direction: column;
+  }
+
+  .syncActions {
     flex-direction: column;
   }
 

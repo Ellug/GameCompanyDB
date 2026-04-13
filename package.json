@@ -6,13 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:upload": "node scripts/firebase-agent-company-uploader.mjs",
+    "crawl:companies": "node scripts/gamejob-company-crawler.mjs",
+    "crawl:jobs": "node scripts/gamejob-company-job-crawler.mjs",
+    "crawl:sync": "node scripts/gamejob-sync-to-firebase.mjs",
+    "crawl:sync:dry": "node scripts/gamejob-sync-to-firebase.mjs --dry-run-upload",
+    "crawl:sync:upload": "node scripts/gamejob-sync-to-firebase.mjs --upload"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "firebase": "^12.12.0",
+    "firebase-admin": "^13.8.0",
     "next": "^16.2.3",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"

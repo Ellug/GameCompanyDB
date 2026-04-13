@@ -5,6 +5,10 @@
 }
 
 .heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: 16px;
 }
 
@@ -16,8 +20,9 @@
 }
 
 .subtitle {
-  margin: 8px 0 0;
+  margin: 0 100px 0 auto;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .controlArea {
@@ -80,6 +85,16 @@
 @media (max-width: 700px) {
   .page {
     padding: 20px 12px 24px;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .subtitle {
+    margin: 6px 0 0;
+    white-space: normal;
   }
 
   .searchRow {

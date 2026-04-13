@@ -9,22 +9,81 @@ function toDisplayValue(value) {
   return String(value);
 }
 
+function getTierTone(value) {
+  const raw = String(value ?? "").trim().toUpperCase();
+  const numeric = Number(raw);
+
+  if (Number.isFinite(numeric)) {
+    if (numeric <= 0) {
+      return "elite";
+    }
+    if (numeric === 1) {
+      return "high";
+    }
+    if (numeric === 2) {
+      return "mid";
+    }
+    return "low";
+  }
+
+  if (["S+", "S", "A+", "A"].includes(raw)) {
+    return "elite";
+  }
+  if (["B+", "B"].includes(raw)) {
+    return "high";
+  }
+  if (["C+", "C"].includes(raw)) {
+    return "mid";
+  }
+  if (["D+", "D", "E"].includes(raw)) {
+    return "low";
+  }
+
+  return "unknown";
+}
+
 export default function CompanyCard({ company, isAdmin = false }) {
   const salarySummary = `${toDisplayValue(company.entrySalary)} / ${toDisplayValue(company.careerSalary)}`;
+  const tierValue = toDisplayValue(company.tier);
+  const tierTone = getTierTone(company.tier);
   const summaryItems = [
-    { label: "티어", value: toDisplayValue(company.tier) },
     { label: "연봉", value: salarySummary },
-    { label: "사원수", value: toDisplayValue(company.employeeCount) },
-    { label: "매출액", value: toDisplayValue(company.revenue) },
+    { label: "사원", value: toDisplayValue(company.employeeCount) },
+    { label: "매출", value: toDisplayValue(company.revenue) },
     { label: "자본금", value: toDisplayValue(company.capital) },
   ];
 
   return (
     <article className={styles.card}>
       <div className={styles.cardHead}>
-        <h2 className={styles.companyName}>{toDisplayValue(company.name)}</h2>
+        <h2 className={styles.companyName}>
+          <span
+            className={`${styles.tierIndicator} ${styles[`tierTone${tierTone}`]}`}
+            title={`티어 ${tierValue}`}
+            aria-label={`티어 ${tierValue}`}
+          >
+            {tierValue}
+          </span>
+          <Link className={styles.companyNameLink} href={`/list/${encodeURIComponent(company.id)}`}>
+            {toDisplayValue(company.name)}
+          </Link>
+          {company.address ? (
+            <a
+              className={styles.companyAddress}
+              href={`https://www.google.com/maps/search/${encodeURIComponent(company.address.replace(/\[.*?\]/g, "").trim())}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {company.address}
+            </a>
+          ) : (
+            <span className={styles.companyAddress}>-</span>
+          )}
+        </h2>
         <div className={styles.headRight}>
-          <span className={styles.tier}>{toDisplayValue(company.tier)}</span>
+          <span className={styles.recruitCountBadge} title="채용 공고 수">
+            {toDisplayValue(company.recruitmentCount ?? 0)}
+          </span>
           {isAdmin ? (
             <Link
               className={styles.editLink}
@@ -36,69 +95,14 @@ export default function CompanyCard({ company, isAdmin = false }) {
         </div>
       </div>
 
-      <div className={styles.summaryRow}>
+      <div className={styles.metaRow}>
         {summaryItems.map((item) => (
-          <div className={styles.summaryItem} key={`${company.id}-summary-${item.label}`}>
-            <span className={styles.summaryLabel}>{item.label}</span>
-            <span className={styles.summaryValue}>{item.value}</span>
-          </div>
+          <span className={styles.metaItem} key={`${company.id}-summary-${item.label}`}>
+            <span className={styles.metaLabel}>{item.label}</span>
+            <span className={styles.metaValue}>{item.value}</span>
+          </span>
         ))}
       </div>
-
-      <section className={styles.trendSection}>
-        <h3 className={styles.trendTitle}>최신 동향 및 특징</h3>
-        <p className={styles.trendText}>{toDisplayValue(company.trend)}</p>
-      </section>
-
-      <section className={styles.addressSection}>
-        <h3 className={styles.addressTitle}>회사 주소지</h3>
-        <p className={styles.addressText}>{toDisplayValue(company.address)}</p>
-      </section>
-
-      <section className={styles.recruitSection}>
-        <h3 className={styles.recruitTitle}>채용 공고</h3>
-
-        {company.recruitments.length === 0 ? (
-          <p className={styles.recruitEmpty}>등록된 채용 정보가 없습니다.</p>
-        ) : (
-          <div className={styles.recruitList}>
-            {company.recruitments.map((recruitment, index) => (
-              <article className={styles.recruitItem} key={`${company.id}-recruit-${index}`}>
-                <details className={styles.recruitDropdown}>
-                  <summary className={styles.recruitSummary}>
-                    <span className={styles.recruitSummaryTitle}>{toDisplayValue(recruitment.title)}</span>
-                    <span className={styles.recruitSummaryIcon}>⌄</span>
-                  </summary>
-
-                  <div className={styles.recruitContent}>
-                    <p className={styles.recruitMeta}>
-                      경력: {toDisplayValue(recruitment.career)} / 채용절차: {toDisplayValue(recruitment.process)} /
-                      마감일: {toDisplayValue(recruitment.deadline)} / 키워드:{" "}
-                      {recruitment.keywords.length > 0
-                        ? recruitment.keywords.map((keyword) => String(keyword)).join(", ")
-                        : "-"}
-                    </p>
-
-                    {recruitment.link ? (
-                      <p className={styles.recruitLinkLine}>
-                        공고 링크:{" "}
-                        <a
-                          className={styles.recruitHeadingLink}
-                          href={recruitment.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {toDisplayValue(recruitment.title)}
-                        </a>
-                      </p>
-                    ) : null}
-                  </div>
-                </details>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
     </article>
   );
 }
